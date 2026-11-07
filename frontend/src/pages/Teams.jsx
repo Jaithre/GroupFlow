@@ -1,0 +1,17 @@
+import { useEffect, useState } from 'react';
+import { Plus, Users, Copy, UserPlus } from 'lucide-react';
+import api from '../api/client';
+import Modal from '../components/Modal';
+export default function Teams() {
+ const [teams,setTeams]=useState([]),[modal,setModal]=useState(''),[form,setForm]=useState({name:'',description:''}),[code,setCode]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const load=()=>api.get('/teams').then(r=>setTeams(r.data.teams)); useEffect(()=>{load().catch(e=>setError(e.response?.data?.message||'Unable to load teams.'));},[]);
+ const create=async e=>{e.preventDefault();setError('');try{const r=await api.post('/teams',form);setNotice(`Team created. Invitation code: ${r.data.team.invite_code}`);setModal('');setForm({name:'',description:''});load();}catch(x){setError(x.response?.data?.message||'Could not create team.');}};
+ const join=async e=>{e.preventDefault();setError('');try{await api.post('/teams/join',{inviteCode:code});setNotice('You joined the team successfully.');setModal('');setCode('');load();}catch(x){setError(x.response?.data?.message||'Could not join team.');}};
+ return <><div className="page-heading"><div><p className="eyebrow">WORKSPACE</p><h1>Your teams</h1><p className="muted">Create a team or join one with an invitation code.</p></div><div className="button-row"><button className="secondary-button" onClick={()=>{setError('');setModal('join')}}><UserPlus size={16}/> Join team</button><button className="primary-button" onClick={()=>{setError('');setModal('create')}}><Plus size={16}/> Create team</button></div></div>
+ {notice&&<div className="notice-box">{notice}<button onClick={()=>setNotice('')}>×</button></div>}{error&&<div className="error-box">{error}</div>}
+ <div className="cards-grid">{teams.map(t=><article className="team-card" key={t.id}><div className="team-symbol"><Users/></div><h3>{t.name}</h3><p className="muted">{t.description||'No description added.'}</p><div className="team-meta"><span>{t.member_count} members</span><span>{t.project_count} projects</span></div><div className="invite-line"><small>Invite code: <b>{t.invite_code}</b></small><button className="icon-button" title="Copy invitation code" onClick={()=>{navigator.clipboard.writeText(t.invite_code);setNotice('Invitation code copied.')}}><Copy size={15}/></button></div></article>)}</div>
+ {teams.length===0&&<div className="empty-state panel"><Users size={32}/><h3>No teams yet</h3><p>Create your first team or join an existing one.</p></div>}
+ {modal==='create'&&<Modal title="Create a team" onClose={()=>setModal('')}><form onSubmit={create}><label>Team name<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required placeholder="e.g. Product Team"/></label><label>Description<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="What does this team work on?"/></label>{error&&<div className="error-box">{error}</div>}<button className="primary-button full">Create team</button></form></Modal>}
+ {modal==='join'&&<Modal title="Join a team" onClose={()=>setModal('')}><form onSubmit={join}><label>Invitation code<input value={code} onChange={e=>setCode(e.target.value.toUpperCase())} required placeholder="Enter team code"/></label>{error&&<div className="error-box">{error}</div>}<button className="primary-button full">Join team</button></form></Modal>}
+ </>;
+}

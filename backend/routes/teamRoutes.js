@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { getTeams, createTeam, joinTeam, getTeam, getMembers } from '../controllers/teamController.js';
+import { protect } from '../middleware/authMiddleware.js';
+const router = Router();
+router.use(protect);
+router.get('/', getTeams);
+router.post('/', createTeam);
+router.post('/join', joinTeam);
+router.get('/:id', getTeam);
+router.get('/:id/members', getMembers);
+export default router;

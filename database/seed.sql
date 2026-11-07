@@ -1,0 +1,3 @@
+-- Optional seed data. Register users through the app first; this file intentionally
+-- does not insert users because passwords should be created through bcrypt in the API.
+-- Create sample teams/projects after registering via the UI.
